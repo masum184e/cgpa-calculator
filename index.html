@@ -1,187 +1,499 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cumulative CGPA Calculator</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen py-2 px-4">
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body
+    class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen py-2 px-4"
+  >
     <div x-data="cgpaApp()" x-cloak class="max-w-5xl mx-auto">
-        <!-- Header -->
-        <div class="mb-4">
-            <h1 class="text-4xl font-bold text-slate-900 mb-2">Cumulative CGPA Calculator</h1>
-            <p class="text-slate-600">Enter your semester GPAs to calculate cumulative performance</p>
-        </div>
+      <!-- Header -->
+      <div class="mb-4">
+        <h1 class="text-4xl font-bold text-slate-900 mb-2">
+          Cumulative CGPA Calculator
+        </h1>
+        <p class="text-slate-600">
+          Enter your semester GPAs to calculate cumulative performance
+        </p>
+      </div>
 
-        <!-- Main Container -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Input Section -->
-            <div class="lg:col-span-2">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-xl font-semibold text-slate-900 mb-4">Semester Details</h2>
-                    
-                    <!-- Semester Table -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="border-b-2 border-slate-200">
-                                    <th class="text-left py-3 px-3 font-semibold text-slate-700">Semester</th>
-                                    <th class="text-center py-3 px-3 font-semibold text-slate-700">Credits</th>
-                                    <th class="text-center py-3 px-3 font-semibold text-slate-700">TGPA (0.00-4.00)</th>
-                                    <th class="text-center py-3 px-3 font-semibold text-slate-700">Cum. CGPA</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <template x-for="(semester, index) in semesters" :key="index">
-                                    <tr class="border-b border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" 
-                                        @click="selectedSemesterIndex = index"
-                                        :class="selectedSemesterIndex === index ? 'bg-blue-50' : ''">
-                                        <td class="py-3 px-3 font-medium text-slate-900" x-text="semester.label"></td>
-                                        <td class="py-3 px-3 text-center text-slate-700" x-text="semester.credits"></td>
-                                        <td class="py-3 px-3 text-center">
-                                            <input 
-                                                type="number" 
-                                                x-model.number="semester.tgpa" 
-                                                step="0.01" 
-                                                min="0" 
-                                                max="4" 
-                                                @input="semester.tgpa = Math.max(0, Math.min(4, semester.tgpa || 0))"
-                                                placeholder="0.00"
-                                                class="w-24 px-2 py-1 border border-slate-300 rounded text-center focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                        </td>
-                                        <td class="py-3 px-3 text-center font-medium"
-                                            :class="isCompleteUpTo(index) ? 'text-green-600' : 'text-slate-400'">
-                                            <span x-show="isCompleteUpTo(index)" x-text="calculateCGPAUpTo(index).toFixed(2)"></span>
-                                            <span x-show="!isCompleteUpTo(index)" class="text-slate-400">—</span>
-                                        </td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+      <!-- Main Container -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Input Section -->
+        <div class="lg:col-span-2">
+          <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold text-slate-900 mb-4">
+              Semester Details
+            </h2>
+
+            <!-- Semester Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b-2 border-slate-200">
+                    <th
+                      class="text-left py-3 px-3 font-semibold text-slate-700"
+                    >
+                      Semester
+                    </th>
+                    <th
+                      class="text-center py-3 px-3 font-semibold text-slate-700"
+                    >
+                      Credits
+                    </th>
+                    <th
+                      class="text-center py-3 px-3 font-semibold text-slate-700"
+                    >
+                      TGPA (0.00-4.00)
+                    </th>
+                    <th
+                      class="text-center py-3 px-3 font-semibold text-slate-700"
+                    >
+                      Cum. CGPA
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="(semester, index) in semesters" :key="index">
+                    <tr
+                      class="border-b border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
+                      @click="selectedSemesterIndex = index"
+                      :class="selectedSemesterIndex === index ? 'bg-blue-50' : ''"
+                    >
+                      <td
+                        class="py-3 px-3 font-medium text-slate-900"
+                        x-text="semester.label"
+                      ></td>
+                      <td
+                        class="py-3 px-3 text-center text-slate-700"
+                        x-text="semester.credits"
+                      ></td>
+                      <td class="py-3 px-3 text-center">
+                        <input
+                          type="number"
+                          x-model.number="semester.tgpa"
+                          step="0.01"
+                          min="0"
+                          max="4"
+                          @input="semester.tgpa = Math.max(0, Math.min(4, semester.tgpa || 0))"
+                          placeholder="0.00"
+                          class="w-24 px-2 py-1 border border-slate-300 rounded text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                      </td>
+                      <td
+                        class="py-3 px-3 text-center font-medium"
+                        :class="isCompleteUpTo(index) ? 'text-green-600' : 'text-slate-400'"
+                      >
+                        <span
+                          x-show="isCompleteUpTo(index)"
+                          x-text="calculateCGPAUpTo(index).toFixed(2)"
+                        ></span>
+                        <span
+                          x-show="!isCompleteUpTo(index)"
+                          class="text-slate-400"
+                          >—</span
+                        >
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CGPA Progress Chart -->
+          <div class="bg-white rounded-lg shadow-md p-6 mt-6">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <h2 class="text-xl font-semibold text-slate-900">
+                  CGPA Progress
+                </h2>
+                <p class="text-sm text-slate-500">
+                  Cumulative CGPA after each semester
+                </p>
+              </div>
+              <div class="text-sm font-medium text-blue-600">
+                <span x-text="getCompletedCount()"></span> / 8 semesters
+              </div>
             </div>
 
-            <!-- Results Section -->
-            <div class="space-y-4">
-                <!-- Target Semester Selection -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <label class="block text-sm font-semibold text-slate-700 mb-2">Select Target Semester</label>
-                    <select x-model.number="selectedSemesterIndex" 
-                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <template x-for="(semester, index) in semesters" :key="index">
-                            <option :value="index" x-text="semester.label"></option>
-                        </template>
-                    </select>
-                </div>
-
-                <!-- Results Display -->
-                <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-md p-6 text-white">
-                    <p class="text-sm font-medium text-blue-100 mb-1">Cumulative CGPA</p>
-                    <p class="text-4xl font-bold mb-2" x-text="isCompleteUpTo(selectedSemesterIndex) ? calculateCGPAUpTo(selectedSemesterIndex).toFixed(2) : 'N/A'"></p>
-                    <p class="text-xs text-blue-100" 
-                       x-show="!isCompleteUpTo(selectedSemesterIndex)">
-                        ⚠ Incomplete: Missing data
-                    </p>
-                    <p class="text-xs text-blue-100" 
-                       x-show="isCompleteUpTo(selectedSemesterIndex)">
-                        Through <span x-text="semesters[selectedSemesterIndex].label"></span>
-                    </p>
-                </div>
-
-                <!-- Summary Stats -->
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-sm font-semibold text-slate-700 mb-4">Summary</h3>
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center pb-3 border-b border-slate-200">
-                            <span class="text-sm text-slate-600">Total Credits</span>
-                            <span class="font-semibold text-slate-900" x-text="getTotalCredits(selectedSemesterIndex)"></span>
-                        </div>
-                        <div class="flex justify-between items-center pb-3 border-b border-slate-200">
-                            <span class="text-sm text-slate-600">Weighted Grade Points</span>
-                            <span class="font-semibold text-slate-900" x-text="getTotalGradePoints(selectedSemesterIndex).toFixed(2)"></span>
-                        </div>
-                        <div class="flex justify-between items-center pt-2">
-                            <span class="text-sm font-medium text-slate-700">Completed Semesters</span>
-                            <span class="font-semibold text-slate-900" x-text="getCompletedCount()"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Info Box -->
-                <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                    <p class="text-xs text-amber-800">
-                        <strong>Note:</strong> All semesters from 1-1 through the selected semester must have TGPA values to calculate CGPA.
-                    </p>
-                </div>
+            <div x-ignore style="height: 320px; position: relative">
+              <canvas id="cgpaChart"></canvas>
             </div>
+          </div>
         </div>
+
+        <!-- Results Section -->
+        <div class="space-y-4">
+          <!-- Target Semester Selection -->
+          <div class="bg-white rounded-lg shadow-md p-6">
+            <label class="block text-sm font-semibold text-slate-700 mb-2"
+              >Select Target Semester</label
+            >
+            <select
+              x-model.number="selectedSemesterIndex"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <template x-for="(semester, index) in semesters" :key="index">
+                <option :value="index" x-text="semester.label"></option>
+              </template>
+            </select>
+          </div>
+
+          <!-- Results Display -->
+          <div
+            class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-md p-6 text-white"
+          >
+            <p class="text-sm font-medium text-blue-100 mb-1">
+              Cumulative CGPA
+            </p>
+            <p
+              class="text-4xl font-bold mb-2"
+              x-text="isCompleteUpTo(selectedSemesterIndex) ? calculateCGPAUpTo(selectedSemesterIndex).toFixed(2) : 'N/A'"
+            ></p>
+            <p
+              class="text-xs text-blue-100"
+              x-show="!isCompleteUpTo(selectedSemesterIndex)"
+            >
+              ⚠ Incomplete: Missing data
+            </p>
+            <p
+              class="text-xs text-blue-100"
+              x-show="isCompleteUpTo(selectedSemesterIndex)"
+            >
+              Through
+              <span x-text="semesters[selectedSemesterIndex].label"></span>
+            </p>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-sm font-semibold text-slate-700 mb-4">Summary</h3>
+            <div class="space-y-3">
+              <div
+                class="flex justify-between items-center pb-3 border-b border-slate-200"
+              >
+                <span class="text-sm text-slate-600">Total Credits</span>
+                <span
+                  class="font-semibold text-slate-900"
+                  x-text="getTotalCredits(selectedSemesterIndex)"
+                ></span>
+              </div>
+              <div
+                class="flex justify-between items-center pb-3 border-b border-slate-200"
+              >
+                <span class="text-sm text-slate-600"
+                  >Weighted Grade Points</span
+                >
+                <span
+                  class="font-semibold text-slate-900"
+                  x-text="getTotalGradePoints(selectedSemesterIndex).toFixed(2)"
+                ></span>
+              </div>
+              <div class="flex justify-between items-center pt-2">
+                <span class="text-sm font-medium text-slate-700"
+                  >Completed Semesters</span
+                >
+                <span
+                  class="font-semibold text-slate-900"
+                  x-text="getCompletedCount()"
+                ></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info Box -->
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+            <p class="text-xs text-amber-800">
+              <strong>Note:</strong> All semesters from 1-1 through the selected
+              semester must have TGPA values to calculate CGPA.
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script>
-        function cgpaApp() {
-            return {
-                semesters: [
-                    { label: '1-1', credits: 21, tgpa: null },
-                    { label: '1-2', credits: 21, tgpa: null },
-                    { label: '2-1', credits: 18, tgpa: null },
-                    { label: '2-2', credits: 18, tgpa: null },
-                    { label: '3-1', credits: 18, tgpa: null },
-                    { label: '3-2', credits: 18, tgpa: null },
-                    { label: '4-1', credits: 18, tgpa: null },
-                    { label: '4-2', credits: 18, tgpa: null },
+      let cgpaChart = null;
+      function cgpaApp() {
+        return {
+          semesters: [
+            { label: "1-1", credits: 21, tgpa: null },
+            { label: "1-2", credits: 21, tgpa: null },
+            { label: "2-1", credits: 18, tgpa: null },
+            { label: "2-2", credits: 18, tgpa: null },
+            { label: "3-1", credits: 18, tgpa: null },
+            { label: "3-2", credits: 18, tgpa: null },
+            { label: "4-1", credits: 18, tgpa: null },
+            { label: "4-2", credits: 18, tgpa: null },
+          ],
+
+          selectedSemesterIndex: 0,
+
+          init() {
+            this.$nextTick(() => {
+              this.initChart();
+            });
+
+            this.$watch("semesters", () => {
+              this.updateChart();
+            });
+          },
+
+          isCompleteUpTo(index) {
+            for (let i = 0; i <= index; i++) {
+              if (
+                this.semesters[i].tgpa === null ||
+                this.semesters[i].tgpa === ""
+              ) {
+                return false;
+              }
+            }
+
+            return true;
+          },
+
+          calculateCGPAUpTo(index) {
+            if (!this.isCompleteUpTo(index)) return 0;
+
+            let totalGradePoints = 0;
+            let totalCredits = 0;
+
+            for (let i = 0; i <= index; i++) {
+              const semester = this.semesters[i];
+
+              const tgpa = parseFloat(semester.tgpa) || 0;
+
+              totalGradePoints += tgpa * semester.credits;
+              totalCredits += semester.credits;
+            }
+
+            return totalCredits > 0 ? totalGradePoints / totalCredits : 0;
+          },
+
+          getTotalCredits(index) {
+            let total = 0;
+
+            for (let i = 0; i <= index; i++) {
+              total += this.semesters[i].credits;
+            }
+
+            return total;
+          },
+
+          getTotalGradePoints(index) {
+            let total = 0;
+
+            for (let i = 0; i <= index; i++) {
+              const tgpa = parseFloat(this.semesters[i].tgpa) || 0;
+
+              total += tgpa * this.semesters[i].credits;
+            }
+
+            return total;
+          },
+
+          getCompletedCount() {
+            return this.semesters.filter(
+              (s) => s.tgpa !== null && s.tgpa !== "",
+            ).length;
+          },
+
+          initChart() {
+            const canvas = document.getElementById("cgpaChart");
+
+            if (!canvas) {
+              console.error("Canvas #cgpaChart not found");
+              return;
+            }
+
+            if (cgpaChart) {
+              cgpaChart.destroy();
+              cgpaChart = null;
+            }
+
+            const ctx = canvas.getContext("2d");
+
+            cgpaChart = new Chart(ctx, {
+              type: "line",
+
+              data: {
+                labels: [],
+
+                datasets: [
+                  // =========================
+                  // TGPA LINE
+                  // =========================
+                  {
+                    label: "TGPA",
+
+                    data: [],
+
+                    borderWidth: 3,
+
+                    tension: 0.35,
+
+                    pointRadius: 6,
+
+                    pointHoverRadius: 8,
+
+                    fill: false,
+
+                    borderColor: "rgb(16, 185, 129)",
+
+                    pointBackgroundColor: "rgb(16, 185, 129)",
+
+                    pointBorderColor: "#ffffff",
+
+                    pointBorderWidth: 2,
+                  },
+
+                  // =========================
+                  // CGPA LINE
+                  // =========================
+                  {
+                    label: "CGPA",
+
+                    data: [],
+
+                    borderWidth: 3,
+
+                    tension: 0.35,
+
+                    pointRadius: 6,
+
+                    pointHoverRadius: 8,
+
+                    fill: false,
+
+                    borderColor: "rgb(37, 99, 235)",
+
+                    pointBackgroundColor: "rgb(37, 99, 235)",
+
+                    pointBorderColor: "#ffffff",
+
+                    pointBorderWidth: 2,
+                  },
                 ],
-                selectedSemesterIndex: 0,
+              },
 
-                isCompleteUpTo(index) {
-                    for (let i = 0; i <= index; i++) {
-                        if (this.semesters[i].tgpa === null || this.semesters[i].tgpa === '') {
-                            return false;
-                        }
-                    }
-                    return true;
+              options: {
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+                  mode: "index",
+                  intersect: false,
                 },
 
-                calculateCGPAUpTo(index) {
-                    if (!this.isCompleteUpTo(index)) return 0;
-                    
-                    let totalGradePoints = 0;
-                    let totalCredits = 0;
-                    
-                    for (let i = 0; i <= index; i++) {
-                        const semester = this.semesters[i];
-                        const tgpa = parseFloat(semester.tgpa) || 0;
-                        totalGradePoints += tgpa * semester.credits;
-                        totalCredits += semester.credits;
-                    }
-                    
-                    return totalCredits > 0 ? totalGradePoints / totalCredits : 0;
+                scales: {
+                  y: {
+                    min: 2.5,
+                    max: 4.0,
+
+                    ticks: {
+                      stepSize: 0.1,
+                    },
+
+                    title: {
+                      display: true,
+                      text: "GPA",
+                    },
+                  },
+
+                  x: {
+                    title: {
+                      display: true,
+                      text: "Semester",
+                    },
+                  },
                 },
 
-                getTotalCredits(index) {
-                    let total = 0;
-                    for (let i = 0; i <= index; i++) {
-                        total += this.semesters[i].credits;
-                    }
-                    return total;
-                },
+                plugins: {
+                  legend: {
+                    display: true,
+                    position: "top",
+                  },
 
-                getTotalGradePoints(index) {
-                    let total = 0;
-                    for (let i = 0; i <= index; i++) {
-                        const tgpa = parseFloat(this.semesters[i].tgpa) || 0;
-                        total += tgpa * this.semesters[i].credits;
-                    }
-                    return total;
+                  tooltip: {
+                    callbacks: {
+                      label: function (context) {
+                        return (
+                          context.dataset.label +
+                          ": " +
+                          Number(context.parsed.y).toFixed(2)
+                        );
+                      },
+                    },
+                  },
                 },
+              },
+            });
 
-                getCompletedCount() {
-                    return this.semesters.filter(s => s.tgpa !== null && s.tgpa !== '').length;
-                }
-            };
-        }
+            this.updateChart();
+          },
+
+          updateChart() {
+            if (!cgpaChart) {
+              return;
+            }
+
+            const labels = [];
+            const tgpaData = [];
+            const cgpaData = [];
+
+            for (let i = 0; i < this.semesters.length; i++) {
+              const tgpa = this.semesters[i].tgpa;
+
+              // Stop at first empty semester
+              if (
+                tgpa === null ||
+                tgpa === "" ||
+                tgpa === undefined ||
+                isNaN(parseFloat(tgpa))
+              ) {
+                break;
+              }
+
+              const tgpaValue = parseFloat(tgpa);
+
+              labels.push(this.semesters[i].label);
+
+              // TGPA
+              tgpaData.push(Number(tgpaValue.toFixed(2)));
+
+              // CGPA
+              const cgpa = this.calculateCGPAUpTo(i);
+
+              cgpaData.push(Number(cgpa.toFixed(2)));
+            }
+
+            console.log("Labels:", labels);
+            console.log("TGPA:", tgpaData);
+            console.log("CGPA:", cgpaData);
+
+            // Update X axis
+            cgpaChart.data.labels = labels;
+
+            // Update TGPA line
+            cgpaChart.data.datasets[0].data = tgpaData;
+
+            // Update CGPA line
+            cgpaChart.data.datasets[1].data = cgpaData;
+
+            cgpaChart.update();
+          },
+        };
+      }
     </script>
-</body>
+  </body>
 </html>
